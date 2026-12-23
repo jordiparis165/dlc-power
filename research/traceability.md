@@ -8,6 +8,7 @@
 | CET distinctes selon les issues ou compressions | [2], NumericOutcomeCompression | Résultat spécifié; économies dépendantes du regroupement de paiements | Dérivation du nombre d'issues et intervalles |
 | Messages fiables et états des canaux comme analogies de conception | [3], messages `open_channel`, `accept_channel`, `funding_created`, `funding_signed` | Référence de structure, pas protocole DLC imposé | Sections BOLT citées |
 | Transactions/scripts et signatures de dépense | [4], formats de transactions et scripts | Référence Bitcoin Lightning, pas implémentation du projet | Sections BOLT citées |
+| UTXO de financement, CET, remboursement et digest de signature SegWit v0 | [2], Transactions; [15], BIP 143 | Règles des transactions documentées; exécution DLC absente du dépôt | Relecture des sections citées; validation regtest à réaliser |
 | Messages versionnés pair-à-pair | [5], formats de message et séquences | Exemple comparatif; cycle de vie annoncé en fin de vie au 30 avril 2027 | Documentation PeerSwap et avis public |
 | Types Bitcoin et sérialisation | [6], `Transaction`, `Amount`, scripts et encodage | API de bibliothèque; absence dans Cargo.toml actuel | Dépendances du dépôt |
 | Signatures ECDSA adaptatrices | [7], API et bindings `EcdsaAdaptorSignature` | Candidat de bibliothèque, non choisi ni exécuté ici | Version rust-secp256k1-zkp 0.11.2 |

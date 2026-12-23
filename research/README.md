@@ -19,6 +19,10 @@ python research/analyze_prices.py --input chemin/vers/european_wholesale_electri
 
 L'archive brute n'est pas incluse. Ember indique la licence CC BY 4.0 et sa méthode de préparation, dont l'interpolation possible des observations horaires manquantes : [page et données Ember](https://ember-energy.org/data/european-wholesale-electricity-price-data/). Le manifeste de résultats enregistre l'URL et le SHA-256 du snapshot utilisé.
 
+## Comprendre le règlement Bitcoin
+
+Le papier distingue ce que Bitcoin valide sur chaîne (UTXO, script, signature, délais et transaction de dépense) du calcul DLC effectué par les participants hors chaîne (prix, oracle, payoff et sélection de la CET). La transaction de financement verrouille les fonds; la CET correspondant à l'attestation ou le remboursement temporisé dépense ensuite cet UTXO. Le dépôt ne contient pas encore ce protocole exécuté : la section dédiée du papier décrit le modèle spécifié et les validations regtest à réaliser.
+
 ## Compiler
 
 Avec Tectonic :

@@ -164,6 +164,32 @@ Une séquence d'implémentation peut être décrite par des phases, sans en fair
 
 Pour éviter les divergences, une machine d'état future pourrait refuser une transition vers financement tant que tous les engagements et toutes les transactions de sortie ne sont pas validés. Un identifiant de session devrait rendre les messages idempotents ou détecter leur duplication; une version devrait fixer l'encodage exact et les algorithmes cryptographiques. Les délais doivent être compatibles avec le temps de publication de l'oracle, la confirmation Bitcoin, le nombre de relances et le délai de refund. Trop court, le refund peut concurrencer une attestation tardive; trop long, il immobilise les fonds. Les messages ne doivent pas transporter de données ambiguës de prix flottant : l'annonce doit préciser unité, échelle entière, signe, événement et fenêtre temporelle, conformément aux paramètres d'annonce d'oracle DLC [2, Oracle].
 
+\section{Ce qui se passe réellement sur Bitcoin}
+Un DLC n'ajoute pas une machine virtuelle de contrat ni un appel à un oracle dans Bitcoin. La chaîne voit des transactions Bitcoin ordinaires et vérifie leurs entrées, sorties, signatures, scripts, délais et règles de consensus. Les participants calculent hors chaîne les paiements possibles; l'attestation de prix sert à rendre utilisable la dépense correspondant au résultat, sans demander aux mineurs de comprendre le marché électrique \cite{dryja}, \cite{dlcspecs}.
+
+Bitcoin suit un modèle de sorties non dépensées (UTXO). Le financement consomme des sorties déjà contrôlées par les participants et crée une sortie verrouillée par un script de financement. Dans le profil des spécifications DLC cité ici, cette sortie est un P2WSH dont le script exige les deux clés des contractants (2-de-2); les clés sont ordonnées de manière canonique. Le financement est une transaction publiée et confirmée : la valeur est immobilisée dans une sortie précise, identifiée par le hash de transaction et l'indice de sortie. L'oracle n'est pas dépositaire des fonds et ne peut pas, par sa seule attestation, dépenser cette sortie \cite{dlcspecs}, \cite{bolt3}.
+
+Avant la diffusion du financement, les parties construisent et vérifient les transactions de sortie possibles. Une CET (Contract Execution Transaction) dépense l'UTXO financé et distribue les collatéraux selon le résultat convenu. Les signatures adaptatrices lient la signature finale à un secret cryptographique associé à l'attestation d'oracle. Après publication de cette attestation, le détenteur peut adapter la signature de la CET correspondante; le nœud Bitcoin vérifie ensuite une signature de dépense classique selon le script. Les calculs de payoff, la vérification sémantique du prix et le choix de l'issue restent dans le logiciel des participants; le consensus ne vérifie que la validité Bitcoin de la dépense \cite{dryja}, \cite{dlcspecs}.
+
+Le chemin de secours est une transaction de remboursement pré-signée avec un verrou temporel. Elle dépense le financement après le délai prévu et rend à chaque partie le montant fixé au contrat, si aucune CET n'a été exécutée. Le délai et les séquences doivent être compatibles avec le type de verrou utilisé et avec les règles de dépense du script. Le remboursement protège contre l'absence de publication de l'oracle ou l'abandon du pair, mais il n'assure pas que le prix attesté soit économiquement juste. Le traitement d'un oracle indisponible, contradictoire ou erroné reste une question de conception et de confiance \cite{dlcspecs}.
+
+\begin{center}
+\small
+\begin{tabular}{p{0.20\linewidth}p{0.37\linewidth}p{0.34\linewidth}}
+\toprule
+Étape & Hors chaîne & Sur Bitcoin \\
+\midrule
+Négociation & événement, oracle, collatéraux, barème et transactions préparées & rien de nécessairement publié \\
+Financement & vérification locale des sorties et signatures & transaction qui crée l'UTXO P2WSH 2-de-2 \\
+Échéance & attestation vérifiée et signature de la CET adaptée & une CET est diffusée pour dépenser le financement \\
+Secours & attente du délai de remboursement & refund dépensant le financement après verrou temporel \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Le tableau décrit le déroulement du profil DLC référencé, pas une implémentation du dépôt. Les CET non retenues restent des données hors chaîne; seule la transaction de règlement choisie est publiée. Cela réduit les détails du contrat exposés par rapport à la publication de toutes les issues, mais la transaction révèle tout de même les montants, le moment et les scripts observables. Les frais, le seuil dust, le nombre de confirmations attendu, le choix exact des verrous et le format des scripts doivent être vérifiés pour la version de spécification et le réseau visés; ils ne sont pas figés ici \cite{dlcspecs}.
+
+Pour signer une transaction SegWit v0, le digest dépend notamment des données de l'entrée, du script de dépense, du montant et des champs de transaction déterminés par le mode sighash. Les deux parties doivent donc s'accorder octet pour octet sur les transactions et paramètres signés avant d'échanger leurs signatures adaptatrices; modifier ensuite montant, script ou sortie peut invalider la signature attendue. Il faut séparer les types de prix, de collatéral, de satoshis, d'identifiants d'UTXO et de transactions sérialisées. Les types `rust-bitcoin` ne suffisent cependant pas à démontrer qu'une transaction DLC est bien construite ou que ses signatures adaptatrices fonctionnent : il faut vérifier les vecteurs, les signatures et une dépense sur regtest avant toute affirmation d'exécution \cite{bip143}, \cite{rustbitcoin}, \cite{rustzkp}.
 \section{Conclusion}
 Les DLC offrent un cadre pertinent pour un règlement Bitcoin conditionné à un prix de marché publié, car les parties peuvent préparer hors chaîne des dépenses dont une attestation rend une issue dépensable \cite{dryja}, \cite{dlcspecs}. Le marché français impose toutefois de traiter les valeurs négatives, les unités, les changements de granularité et les révisions d'issue. Notre calcul confirme des prix négatifs récurrents dans la série horaire et une dispersion exceptionnelle en 2022; il ne justifie pas une borne contractuelle permanente.
 
@@ -172,7 +198,7 @@ La compression numérique peut réduire la liste de signatures quand le même pa
 \section*{Traçabilité des références}
 La matrice complète, avec statut factuel et méthode de vérification, est publiée dans \texttt{research/traceability.md}. Les références \cite{dryja}--\cite{entsoe} correspondent aux huit sources requises dans la proposition \cite{proposal}; les sources de données et avis officiels additionnels sont \cite{ember}--\cite{eolpeerswap}.
 
-\begin{thebibliography}{14}
+\begin{thebibliography}{15}
 \bibitem{dryja} T. Dryja, ``Discreet Log Contracts,'' MIT Digital Currency Initiative, 2017. [En ligne]. Disponible : \url{https://adiabat.github.io/dlc.pdf}.
 \bibitem{dlcspecs} Discreet Log Contracts Working Group, ``Discreet Log Contracts Specifications,'' sections Introduction, Oracle, NumericOutcomeCompression, Transactions, Messaging et ECDSA-adaptor.md. [En ligne]. Disponible : \url{https://github.com/discreetlogcontracts/dlcspecs} (consulté le 23 déc. 2026).
 \bibitem{bolt2} Lightning Network Developers, ``BOLT 2: Peer Protocol for Channel Management.'' [En ligne]. Disponible : \url{https://github.com/lightning/bolts/blob/master/02-peer-protocol.md} (consulté le 23 déc. 2026).
@@ -187,5 +213,6 @@ La matrice complète, avec statut factuel et méthode de vérification, est publ
 \bibitem{proposal} A. Jurkowski et J. Paris, ``Proposition de projet : DLC sur les prix de l'électricité,'' document fourni localement, 20 déc. 2026 (non publié dans le dépôt).
 \bibitem{course} ESILV, ``Projet Lightning Network : consignes et barème,'' fiche de cours fournie localement (non publiée dans le dépôt).
 \bibitem{eolpeerswap} Blockstream, ``PeerSwap reaches end of life on April 30, 2027,'' 17 déc. 2026. [En ligne]. Disponible : \url{https://blog.blockstream.com/peerswap-end-of-life}.
+\bibitem{bip143} Bitcoin Improvement Proposals, ``BIP 143: Transaction Signature Verification for Version 0 Witness Program,'' 2016. [En ligne]. Disponible : \url{https://github.com/bitcoin/bips/blob/master/bip-0143.mediawiki}.
 \end{thebibliography}
 \end{document}
