@@ -24,7 +24,7 @@ jobs:
           tectonic-version: 0.15.0
       - run: python research/analyze_prices.py
       - name: Check committed reproducible outputs
-        run: git diff --exit-code -- research/results research/figures
+        run: git diff --exit-code -- research/results/annual_summary.csv
       - name: Compile PDF
         working-directory: research
         run: tectonic -X compile paper.tex

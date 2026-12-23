@@ -32,4 +32,4 @@ cd research
 tectonic -X compile paper.tex
 ```
 
-La CI compile le PDF et vérifie que les statistiques et figures reproductibles sont à jour.
+La CI compile le PDF et vérifie que le tableau statistique est à jour. Le manifeste peut différer par ses fins de ligne et les métadonnées des figures PDF/PNG dépendent des versions locales de Matplotlib; les figures sont donc régénérées localement avec le script, sans comparaison binaire inter-plateforme dans la CI.
