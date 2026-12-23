@@ -1,2 +1,9 @@
 ﻿/target/
 *.pdf
+!research/paper.pdf
+!research/figures/*.pdf
+*.aux
+*.blg
+*.log
+*.out
+*.xdv

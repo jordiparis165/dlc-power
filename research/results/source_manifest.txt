@@ -1,0 +1,7 @@
+provider=Ember European Wholesale Electricity Price Data
+url=https://files.ember-energy.org/public-downloads/price/outputs/european_wholesale_electricity_price_data_hourly.zip
+archive_sha256=94f451288a03deaba7d287bfc5be409e595c7f45a23b3b3471ea8cef4da73866
+period_utc=2015-01-01/2025-12-31
+country=France
+source_unit=EUR/MWh
+rows=96432
