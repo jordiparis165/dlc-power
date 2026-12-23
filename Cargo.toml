@@ -2,5 +2,7 @@
 name = "dlc-power"
 version = "0.1.0"
 edition = "2021"
+description = "Base exploratoire pour un projet étudiant de DLC Bitcoin sur les prix de l'électricité"
+readme = "README.md"
 
 [dependencies]

@@ -1,27 +1,25 @@
-﻿# DLC Power — base exploratoire
+﻿# DLC Power
 
-Projet de cours : étude d'un contrat sur le prix day-ahead de l'électricité, réglé en bitcoin par DLC. Cette version est un outil de calcul exploratoire, **pas un portefeuille, pas un DLC et pas une implémentation utilisable avec de vrais fonds**.
+Base de travail du projet ESILV 2026 sur les contrats à terme d'électricité réglés par Discreet Log Contracts sur Bitcoin.
 
-La fiche du cours impose que le design et la spécification soient l'œuvre du groupe. Les décisions Q1–Q8 de la proposition restent donc à prendre et à rédiger par ses membres. Les paramètres et conventions ci-dessous ne sont que ceux de cet outil, et ne constituent pas une proposition de protocole.
+Le dépôt contient actuellement un outil Rust pour explorer une fonction de paiement plafonnée, une énumération d'intervalles de paiement égaux, des tests de base et une CI. Il ne contient pas encore de DLC exécutable, de portefeuille Bitcoin, de signatures adaptatrices ni de transactions diffusables.
 
-## Exécuter
+La fiche du cours impose que le groupe conçoive et rédige lui-même la spécification du protocole. Aucune option des questions Q1–Q8 n'est présélectionnée ici. Les PDF fournis au démarrage restent dans le dossier local et ne sont pas publiés dans ce dépôt public.
 
-Installer Rust et Cargo, puis :
+## Démarrage
+
+Prérequis : Rust stable et Cargo.
 
 ```sh
-cargo test
 cargo run -- explore -10 10 1000 500 25 1 0
 ```
 
-Les arguments sont : minimum, maximum, collatéral total en satoshis, paiement initial à A en satoshis, numérateur et dénominateur de pente, prix d'exercice. Les prix sont des entiers dans une unité commune choisie par l'utilisateur. La sortie CSV regroupe les prix consécutifs de même paiement. La formule calcule `A = clamp(base + pente_num * (prix - strike) / pente_den, 0, collatéral)` et `B = collatéral - A`. La division entière s'arrondit vers zéro. Aucun frais n'est déduit. L'étendue est limitée à un million d'issues.
+La commande prend le prix minimum, maximum, collatéral total en satoshis, paiement initial de A en satoshis, numérateur de pente, dénominateur de pente et prix d'exercice. Les valeurs de prix sont des entiers dans une unité commune choisie pour l'expérience. La sortie CSV regroupe des prix consécutifs qui donnent le même paiement. La formule est `A = clamp(base + pente_num * (prix - strike) / pente_den, 0, collatéral)` et `B = collatéral - A`. La division entière s'arrondit vers zéro. Aucun frais n'est déduit et l'énumération est limitée à un million d'issues.
 
-Le nombre d'intervalles n'est pas le nombre de CET : aucune décomposition par préfixes, signature adaptatrice ni transaction n'est implémentée. Cet outil ne démontre ni l'unicité d'une CET exécutable ni la sécurité d'un DLC.
+Ces intervalles ne sont pas des CET et ne prouvent pas qu'une et une seule transaction serait dépensable pour chaque attestation d'oracle.
 
-## État et prochaines étapes
+## État et contribution
 
-- Présent : calcul de paiement paramétrable, énumération d'intervalles, tests de bornes et de conservation.
-- À faire par le groupe : fixer et justifier Q1–Q8, rédiger la spécification BOLT et définir les vecteurs de test attendus.
-- À implémenter après ces décisions : protocole et validation des messages, oracle, signatures adaptatrices à l'aide d'une bibliothèque adaptée, financement, CET, remboursement, CLI de portefeuille, intégration Bitcoin Core regtest et mesures de coût.
-- À vérifier : propriété d'unicité de CET, frais et poussière, remboursement à échéance, scénarios adversariaux et reprise après interruption.
+Voir [l'état des livrables](docs/STATUS.md), [les décisions de conception à traiter](docs/questions.md) et [les consignes de contribution](CONTRIBUTING.md). Les contrôles locaux exécutés par la CI sont `cargo fmt`, `cargo clippy` et `cargo test`.
 
-Voir [les questions ouvertes](docs/questions.md) et [la note sur l'assistance IA](docs/ia.md). Les documents PDF d'origine restent dans le dossier local ; ils ne sont pas inclus dans le dépôt.
+La note sur l'assistance IA est dans [docs/ia.md](docs/ia.md).

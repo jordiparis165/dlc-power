@@ -1,0 +1,16 @@
+﻿name: Feature request
+about: Proposer une évolution du projet
+labels: enhancement
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Besoin ou problème
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposition
+    validations:
+      required: true
